@@ -163,3 +163,6 @@ button:disabled {
   }
 }
 
+p {
+  color: rgb(137, 137, 137); /* 灰色 */
+}

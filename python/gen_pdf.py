@@ -12,31 +12,13 @@ from itertools import zip_longest
 import deepl
 import sys
 
+import subprocess
+from pathlib import Path
+
+SOFFICE = "/usr/local/bin/soffice"
+
 def find_libreoffice_command():
-    """
-    利用可能なLibreOfficeコマンドを探す関数
-    
-    Returns:
-        str or None: 見つかったコマンド名、見つからない場合はNone
-    """
-    possible_commands = [
-        'libreoffice',
-        'soffice',
-        '/Applications/LibreOffice.app/Contents/MacOS/soffice',
-        '/usr/local/bin/soffice',
-        'C:\\Program Files\\LibreOffice\\program\\soffice.exe',
-        'C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe',
-    ]
-    
-    for cmd in possible_commands:
-        try:
-            result = subprocess.run([cmd, '--version'], capture_output=True, text=True, timeout=10)
-            if result.returncode == 0:
-                return cmd
-        except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
-            continue
-    
-    return None
+    return SOFFICE if Path(SOFFICE).exists() else None
 
 def convert_to_pdf_with_libreoffice(input_file, output_dir):
     """
@@ -87,7 +69,8 @@ def generate_pdf(url_ori):
     """
     print(f"処理開始: {url_ori}", file=sys.stderr)
     
-    #auth_key = "944c07c4-94f5-4954-81b6-8e38a0c3111b:fx" ,t = deepl.Translator(auth_key) #テスト中はコメントアウトで課金防止
+    auth_key = "944c07c4-94f5-4954-81b6-8e38a0c3111b:fx"
+    t = deepl.Translator(auth_key) #テスト中はコメントアウトで課金防止
 
     script_dir = Path(__file__).parent
     temp_word_path = script_dir / "temp_toefl.docx"
@@ -135,10 +118,10 @@ def generate_pdf(url_ori):
                 Ebody = title + passage
                 
             print(f"タスク {m} を翻訳中...", file=sys.stderr)
-            #Jbody = t.translate_text(Ebody, target_lang="JA").text  #課金されないようにテスト段階ではコメントアウト
+            Jbody = t.translate_text(Ebody, target_lang="JA").text  #課金されないようにテスト段階ではコメントアウト
             
             e_lines = Ebody.splitlines()
-            j_lines = []
+            j_lines = Jbody.splitlines()
                 
             # 問題と設問
             URLS = soup.find_all("li", class_="question-number")
@@ -180,8 +163,7 @@ def generate_pdf(url_ori):
                         choE_9 = choE_span.get_text(strip=True)
                         Ebox += choE_9 + "\n"
 
-                #Jbox = t.translate_text(Ebox, target_lang="JA").text #課金されないようにテスト段階ではコメントアウト
-                Jbox = "test"
+                Jbox = t.translate_text(Ebox, target_lang="JA").text #課金されないようにテスト段階ではコメントアウト
 
                 e_lines.append(Ebox)
                 j_lines.append(Jbox)

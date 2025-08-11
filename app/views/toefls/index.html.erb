@@ -1,5 +1,5 @@
 <!-- TOEFL_rails/app/views/toefls/index.html.erb -->
-<h1>PDF作成テスト</h1>
+<h1>TOEFLサイトのPDF自動作成機能</h1>
 
 <%= form_with url: toefls_prepare_path, method: :post, local: true do %>
   <label>URL：</label>
@@ -7,6 +7,7 @@
   <%= hidden_field_tag :token, SecureRandom.hex(16) %>
   <%= submit_tag "PDF変換" %>
 <% end %>
+<p>※変換には数十秒〜数分程度かかる場合があります。</p>
 
 <% if params[:token].present? %>
   <button onclick="location.href='<%= toefls_download_path(token: params[:token]) %>'">
