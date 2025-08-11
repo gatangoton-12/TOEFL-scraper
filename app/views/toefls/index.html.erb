@@ -1,61 +1,15 @@
 <!-- TOEFL_rails/app/views/toefls/index.html.erb -->
 <h1>PDF作成テスト</h1>
 
-<%= form_with url: toefls_path, method: :post, local: true do %>
+<%= form_with url: toefls_prepare_path, method: :post, local: true do %>
   <label>URL：</label>
-  <%= text_field_tag :url, @url, placeholder: "ここにURLを入力", style: "width: 420px" %>
+  <%= text_field_tag :url, '', placeholder: "ここにURLを入力", style: "width: 420px" %>
+  <%= hidden_field_tag :token, SecureRandom.hex(16) %>
   <%= submit_tag "PDF変換" %>
 <% end %>
 
-<% if @url.present? %>
-  <div id="prep">PDFを準備中...</div>
-  <div id="progress" style="margin-top: 10px; font-style: italic; color: #666;"></div>
-
-  <button id="dl" style="display:none"
-          onclick="location.href='<%= url_for(controller: :toefls, action: :download, url: @url, token: @token) %>'">
-    PDFをダウンロード
+<% if params[:token].present? %>
+  <button onclick="location.href='<%= toefls_download_path(token: params[:token]) %>'">
+  PDFダウンロード
   </button>
-
-  <script>
-    let progressMessages = [
-      "サイトにアクセスしています...",
-      "本文を取得しています...",
-      "問題を解析しています...",
-      "翻訳処理中...",
-      "PDF変換中...",
-      "処理完了間近..."
-    ];
-    
-    let currentIndex = 0;
-    let progressInterval = setInterval(function() {
-      if (currentIndex < progressMessages.length) {
-        document.getElementById("progress").textContent = progressMessages[currentIndex];
-        currentIndex++;
-      }
-    }, 2000);
-
-    // 画面ロード直後にバックグラウンドでPDF生成→tmpに保存
-    fetch("<%= url_for(controller: :toefls, action: :prepare) %>", {
-      method: "POST",
-      headers: { 
-        "Content-Type": "application/json",
-        "X-CSRF-Token": "<%= form_authenticity_token %>"
-      },
-      body: JSON.stringify({ url: "<%= j @url %>", token: "<%= j @token %>" })
-    }).then(function(response) {
-      clearInterval(progressInterval);
-      if (response.ok) {
-        document.getElementById("prep").textContent = "PDFの準備ができました。";
-        document.getElementById("progress").textContent = "";
-        document.getElementById("dl").style.display = "inline-block";
-      } else {
-        document.getElementById("prep").textContent = "エラーが発生しました。";
-        document.getElementById("progress").textContent = "しばらく時間をおいて再試行してください。";
-      }
-    }).catch(function(error) {
-      clearInterval(progressInterval);
-      document.getElementById("prep").textContent = "エラーが発生しました。";
-      document.getElementById("progress").textContent = "ネットワークエラー: " + error.message;
-    });
-  </script>
 <% end %>
