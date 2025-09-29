@@ -62,7 +62,7 @@ group :test do
   gem "selenium-webdriver"
 end
 
-gem "faraday", "~> 2.13"
+gem "faraday", "~> 2.14"
 
 gem "openai", "~> 0.16.0"
 
