@@ -64,6 +64,6 @@ end
 
 gem "faraday", "~> 2.13"
 
-gem "openai", "~> 0.16.0"
+gem "openai", "~> 0.28.0"
 
 gem "dotenv-rails", "~> 3.1"
